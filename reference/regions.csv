@@ -1,0 +1,131 @@
+region,country,color,style,grapes
+Bordeaux,France,red,still,Merlot;Cabernet Sauvignon;Cabernet Franc
+Médoc,France,red,still,Cabernet Sauvignon;Merlot
+Pauillac,France,red,still,Cabernet Sauvignon;Merlot
+Margaux,France,red,still,Cabernet Sauvignon;Merlot
+Saint-Julien,France,red,still,Cabernet Sauvignon;Merlot
+Saint-Estèphe,France,red,still,Cabernet Sauvignon;Merlot
+Pessac-Léognan,France,red,still,Cabernet Sauvignon;Merlot
+Saint-Émilion,France,red,still,Merlot;Cabernet Franc
+Pomerol,France,red,still,Merlot;Cabernet Franc
+Bordeaux Blanc,France,white,still,Sauvignon Blanc;Sémillon
+Entre-Deux-Mers,France,white,still,Sauvignon Blanc;Sémillon
+Sauternes,France,white,sweet,Sémillon;Sauvignon Blanc
+Bourgogne Rouge,France,red,still,Pinot Noir
+Bourgogne Blanc,France,white,still,Chardonnay
+Chablis,France,white,still,Chardonnay
+Meursault,France,white,still,Chardonnay
+Puligny-Montrachet,France,white,still,Chardonnay
+Chassagne-Montrachet,France,white,still,Chardonnay
+Corton-Charlemagne,France,white,still,Chardonnay
+Pouilly-Fuissé,France,white,still,Chardonnay
+Mâcon-Villages,France,white,still,Chardonnay
+Saint-Véran,France,white,still,Chardonnay
+Gevrey-Chambertin,France,red,still,Pinot Noir
+Chambolle-Musigny,France,red,still,Pinot Noir
+Vosne-Romanée,France,red,still,Pinot Noir
+Nuits-Saint-Georges,France,red,still,Pinot Noir
+Pommard,France,red,still,Pinot Noir
+Volnay,France,red,still,Pinot Noir
+Beaune,France,red,still,Pinot Noir
+Santenay,France,red,still,Pinot Noir
+Mercurey,France,red,still,Pinot Noir
+Beaujolais,France,red,still,Gamay
+Beaujolais-Villages,France,red,still,Gamay
+Morgon,France,red,still,Gamay
+Fleurie,France,red,still,Gamay
+Moulin-à-Vent,France,red,still,Gamay
+Brouilly,France,red,still,Gamay
+Champagne,France,white,sparkling,Chardonnay;Pinot Noir;Pinot Meunier
+Crémant de Bourgogne,France,white,sparkling,Chardonnay;Pinot Noir
+Crémant d'Alsace,France,white,sparkling,Pinot Blanc;Chardonnay;Pinot Noir
+Sancerre,France,white,still,Sauvignon Blanc
+Pouilly-Fumé,France,white,still,Sauvignon Blanc
+Vouvray,France,white,varies,Chenin Blanc
+Savennières,France,white,still,Chenin Blanc
+Muscadet,France,white,still,Melon
+Chinon,France,red,still,Cabernet Franc
+Bourgueil,France,red,still,Cabernet Franc
+Saumur-Champigny,France,red,still,Cabernet Franc
+Côtes du Rhône,France,red,still,Grenache;Syrah;Mourvèdre
+Châteauneuf-du-Pape,France,red,still,Grenache;Syrah;Mourvèdre
+Gigondas,France,red,still,Grenache;Syrah;Mourvèdre
+Vacqueyras,France,red,still,Grenache;Syrah;Mourvèdre
+Côte-Rôtie,France,red,still,Syrah;Viognier
+Hermitage,France,red,still,Syrah
+Crozes-Hermitage,France,red,still,Syrah
+Saint-Joseph,France,red,still,Syrah
+Cornas,France,red,still,Syrah
+Condrieu,France,white,still,Viognier
+Côtes de Provence,France,rosé,still,Grenache;Cinsault;Syrah
+Tavel,France,rosé,still,Grenache;Cinsault
+Bandol,France,red,still,Mourvèdre;Grenache;Cinsault
+Minervois,France,red,still,Syrah;Grenache;Mourvèdre;Carignan
+Corbières,France,red,still,Carignan;Grenache;Syrah
+Cahors,France,red,still,Malbec
+Madiran,France,red,still,Tannat
+Chianti,Italy,red,still,Sangiovese
+Chianti Classico,Italy,red,still,Sangiovese
+Brunello di Montalcino,Italy,red,still,Sangiovese
+Rosso di Montalcino,Italy,red,still,Sangiovese
+Vino Nobile di Montepulciano,Italy,red,still,Sangiovese
+Montepulciano d'Abruzzo,Italy,red,still,Montepulciano
+Bolgheri,Italy,red,still,Cabernet Sauvignon;Merlot;Cabernet Franc
+Super Tuscan,Italy,red,still,Sangiovese;Cabernet Sauvignon;Merlot
+Barolo,Italy,red,still,Nebbiolo
+Barbaresco,Italy,red,still,Nebbiolo
+Langhe Nebbiolo,Italy,red,still,Nebbiolo
+Gattinara,Italy,red,still,Nebbiolo
+Roero Arneis,Italy,white,still,Arneis
+Barbera d'Asti,Italy,red,still,Barbera
+Barbera d'Alba,Italy,red,still,Barbera
+Dolcetto d'Alba,Italy,red,still,Dolcetto
+Moscato d'Asti,Italy,white,sweet sparkling,Moscato
+Gavi,Italy,white,still,Cortese
+Amarone della Valpolicella,Italy,red,still,"Corvina, Rondinella, Molinara"
+Valpolicella,Italy,red,still,"Corvina, Rondinella, Molinara"
+Valpolicella Ripasso,Italy,red,still,"Corvina, Rondinella, Molinara"
+Soave,Italy,white,still,Garganega
+Prosecco,Italy,white,sparkling,Glera
+Franciacorta,Italy,white,sparkling,Chardonnay;Pinot Noir;Pinot Blanc
+Lugana,Italy,white,still,Turbiana
+Etna Rosso,Italy,red,still,Nerello Mascalese
+Etna Bianco,Italy,white,still,Carricante
+Taurasi,Italy,red,still,Aglianico
+Aglianico del Vulture,Italy,red,still,Aglianico
+Greco di Tufo,Italy,white,still,Greco
+Fiano di Avellino,Italy,white,still,Fiano
+Primitivo di Manduria,Italy,red,still,Primitivo
+Salice Salentino,Italy,red,still,Negroamaro
+Verdicchio dei Castelli di Jesi,Italy,white,still,Verdicchio
+Vermentino di Sardegna,Italy,white,still,Vermentino
+Cannonau di Sardegna,Italy,red,still,Grenache
+Lambrusco,Italy,red,sparkling,Lambrusco
+Rioja,Spain,red,still,Tempranillo;Garnacha
+Rioja Blanco,Spain,white,still,Viura
+Ribera del Duero,Spain,red,still,Tempranillo
+Toro,Spain,red,still,Tinta de Toro
+Priorat,Spain,red,still,Garnacha;Carignan
+Montsant,Spain,red,still,Garnacha;Carignan
+Navarra,Spain,red,still,Garnacha;Tempranillo
+Jumilla,Spain,red,still,Monastrell
+Bierzo,Spain,red,still,Mencía
+Rías Baixas,Spain,white,still,Albariño
+Rueda,Spain,white,still,Verdejo
+Valdeorras,Spain,white,still,Godello
+Cava,Spain,white,sparkling,Macabeo;Xarel-lo;Parellada
+Sherry,Spain,white,fortified,Sherry
+Douro,Portugal,red,still,Touriga Nacional;Tempranillo
+Port,Portugal,red,fortified,Touriga Nacional;Tempranillo
+Dão,Portugal,red,still,Touriga Nacional;Tempranillo
+Alentejo,Portugal,red,still,Tempranillo;Alicante Bouschet;Trincadeira
+Vinho Verde,Portugal,white,still,Alvarinho;Loureiro
+Mosel,Germany,white,varies,Riesling
+Rheingau,Germany,white,varies,Riesling
+Nahe,Germany,white,varies,Riesling
+Wachau,Austria,white,still,Grüner Veltliner;Riesling
+Kamptal,Austria,white,still,Grüner Veltliner;Riesling
+Tokaji,Hungary,white,sweet,Furmint
+Santorini,Greece,white,still,Assyrtiko
+Naoussa,Greece,red,still,Xinomavro
+Nemea,Greece,red,still,Agiorgitiko

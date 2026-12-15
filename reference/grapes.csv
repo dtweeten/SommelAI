@@ -1,0 +1,113 @@
+grape,color,body,acidity,tannin,sweetness,aliases
+Pinot Noir,red,light,high,low,dry,Pinot Nero;Spätburgunder;Blauburgunder
+Cabernet Sauvignon,red,full,medium,high,dry,Cab
+Merlot,red,medium,medium,medium,dry,
+Syrah,red,full,medium,high,dry,Shiraz
+Shiraz,red,full,medium,high,dry,Syrah
+Zinfandel,red,full,medium,medium,dry,Primitivo
+Primitivo,red,full,medium,medium,dry,Zinfandel
+Malbec,red,full,medium,medium,dry,Côt
+Nebbiolo,red,full,high,high,dry,Spanna;Chiavennasca
+Sangiovese,red,medium,high,medium,dry,Brunello;Prugnolo Gentile;Morellino;Nielluccio
+Sangiovese Grosso,red,full,high,high,dry,Brunello
+Tempranillo,red,medium,medium,medium,dry,Tinta Roriz;Aragonez;Tinto Fino;Cencibel
+Tinta de Toro,red,full,medium,high,dry,Tempranillo
+Grenache,red,medium,low,low,dry,Garnacha;Cannonau
+Garnacha,red,medium,low,low,dry,Grenache;Cannonau
+Mourvèdre,red,full,medium,high,dry,Monastrell;Mataro
+Monastrell,red,full,medium,high,dry,Mourvèdre;Mataro
+Cabernet Franc,red,medium,high,medium,dry,Bouchet;Breton
+Gamay,red,light,high,low,dry,
+Barbera,red,medium,high,low,dry,
+Dolcetto,red,medium,low,medium,dry,
+Petite Sirah,red,full,medium,high,dry,Durif
+Petit Verdot,red,full,medium,high,dry,
+Carmenère,red,medium,medium,medium,dry,
+Pinotage,red,medium,medium,medium,dry,
+Tannat,red,full,high,high,dry,
+Aglianico,red,full,high,high,dry,
+Nero d'Avola,red,full,medium,medium,dry,Calabrese
+Montepulciano,red,full,medium,medium,dry,
+Touriga Nacional,red,full,medium,high,dry,
+Carignan,red,medium,high,medium,dry,Carignane;Cariñena;Mazuelo;Samsó
+Carignane,red,medium,high,medium,dry,Carignan;Cariñena;Mazuelo
+Zweigelt,red,light,medium,low,dry,
+Blaufränkisch,red,medium,high,medium,dry,Lemberger;Kékfrankos
+Mencía,red,medium,high,medium,dry,
+Nerello Mascalese,red,light,high,medium,dry,
+Agiorgitiko,red,medium,medium,medium,dry,St. George
+Xinomavro,red,medium,high,high,dry,
+"Corvina, Rondinella, Molinara",red,medium,high,low,dry,Valpolicella blend
+Lambrusco,red,light,high,low,varies,
+Bonarda,red,medium,medium,low,dry,Douce Noir
+Cinsault,red,light,medium,low,dry,Cinsaut
+Negroamaro,red,full,medium,medium,dry,
+Red Blend,red,medium,medium,medium,dry,
+Bordeaux-style Red Blend,red,full,medium,high,dry,Meritage;Claret
+Rhône-style Red Blend,red,medium,medium,medium,dry,GSM
+Portuguese Red,red,full,medium,medium,dry,
+Tempranillo Blend,red,medium,medium,medium,dry,
+Cabernet Blend,red,full,medium,high,dry,
+Cabernet Sauvignon-Merlot,red,full,medium,high,dry,
+Meritage,red,full,medium,high,dry,Bordeaux-style Red Blend
+G-S-M,red,medium,medium,medium,dry,Rhône-style Red Blend
+Port,red,full,medium,medium,sweet,Porto
+Chardonnay,white,medium,medium,none,dry,Morillon
+Sauvignon Blanc,white,light,high,none,dry,Fumé Blanc;Sauvignon
+Sauvignon,white,light,high,none,dry,Sauvignon Blanc
+Riesling,white,light,high,none,varies,
+Pinot Gris,white,medium,medium,none,varies,Pinot Grigio;Grauburgunder
+Pinot Grigio,white,light,medium,none,dry,Pinot Gris
+Grüner Veltliner,white,light,high,none,dry,
+Gewürztraminer,white,full,low,none,off-dry,Traminer
+Viognier,white,full,low,none,dry,
+Chenin Blanc,white,medium,high,none,varies,Steen
+Albariño,white,light,high,none,dry,Alvarinho
+Alvarinho,white,light,high,none,dry,Albariño
+Pinot Blanc,white,medium,medium,none,dry,Pinot Bianco;Weissburgunder
+Pinot Bianco,white,medium,medium,none,dry,Pinot Blanc
+Torrontés,white,medium,medium,none,dry,
+Verdejo,white,medium,high,none,dry,
+Vermentino,white,light,high,none,dry,Rolle;Favorita
+Garganega,white,light,medium,none,dry,
+Moscato,white,light,medium,none,sweet,Muscat;Moscatel
+Muscat,white,light,medium,none,varies,Moscato;Moscatel
+Sémillon,white,medium,low,none,varies,
+Melon,white,light,high,none,dry,Melon de Bourgogne;Muscadet
+Grenache Blanc,white,medium,low,none,dry,Garnacha Blanca
+Roussanne,white,full,medium,none,dry,
+Marsanne,white,full,low,none,dry,
+Fiano,white,medium,medium,none,dry,
+Greco,white,medium,high,none,dry,
+Grillo,white,medium,medium,none,dry,
+Turbiana,white,medium,high,none,dry,Trebbiano di Lugana
+Verdicchio,white,medium,high,none,dry,
+Friulano,white,medium,medium,none,dry,Sauvignonasse;Tocai Friulano
+Assyrtiko,white,medium,high,none,dry,
+Godello,white,medium,medium,none,dry,
+Falanghina,white,medium,medium,none,dry,
+Arneis,white,medium,medium,none,dry,
+Cortese,white,light,high,none,dry,
+Carricante,white,light,high,none,dry,
+Furmint,white,medium,high,none,varies,
+Trebbiano,white,light,high,none,dry,Ugni Blanc
+Viura,white,light,medium,none,dry,Macabeo
+Macabeo,white,light,medium,none,dry,Viura
+White Blend,white,medium,medium,none,dry,
+Bordeaux-style White Blend,white,medium,high,none,dry,
+Rhône-style White Blend,white,full,medium,none,dry,
+Portuguese White,white,medium,medium,none,dry,
+Sherry,white,medium,medium,none,varies,Jerez;Palomino
+Rosé,rosé,light,high,low,dry,Rosado;Rosato
+Sparkling Blend,sparkling,light,high,none,dry,
+Champagne Blend,sparkling,light,high,none,dry,
+Glera,sparkling,light,high,none,off-dry,Prosecco
+Prosecco,sparkling,light,high,none,off-dry,Glera
+Pinot Meunier,red,light,high,low,dry,Meunier
+Alicante Bouschet,red,full,medium,high,dry,
+Trincadeira,red,medium,high,medium,dry,Tinta Amarela
+Loureiro,white,light,high,none,dry,
+Xarel-lo,white,medium,high,none,dry,Xarel·lo
+Parellada,white,light,high,none,dry,
+Pinot Nero,red,light,high,low,dry,Pinot Noir
+Vernaccia,white,medium,high,none,dry,
