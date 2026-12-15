@@ -1,22 +1,15 @@
-# Downloads the X-Wines dataset from GitHub into data/x-wines/
+# Downloads the X-Wines Slim dataset from Kaggle into data/x-wines-slim/
 # Run once:  python get_xwines.py
 
-import subprocess
-from pathlib import Path
+import os
+import shutil
+import kagglehub
 
-target = Path("data/x-wines")
+# Download the Slim version (Kaggle saves it to a hidden cache folder)
+download_path = kagglehub.dataset_download("rogerioxavier/x-wines-slim-version")
 
-# Copy the X-Wines GitHub repo (only the latest version, to save space)
-if not target.exists():
-    subprocess.run(
-        ["git", "clone", "--depth", "1",
-         "https://github.com/rogerioxavier/X-Wines.git", str(target)],
-        check=True,
-    )
-
-# List every data file we got, with its size
-print("Files found:")
-for f in sorted(target.rglob("*")):
-    if f.suffix in [".csv", ".zip"]:
-        size_mb = f.stat().st_size / 1_000_000
-        print(f"  {f}  ({size_mb:.1f} MB)")
+# Copy just the two CSV files we need into our data/ folder
+os.makedirs("data/x-wines-slim", exist_ok=True)
+for name in ["XWines_Slim_1K_wines.csv", "XWines_Slim_150K_ratings.csv"]:
+    shutil.copy(os.path.join(download_path, name), f"data/x-wines-slim/{name}")
+    print("Saved", name)
