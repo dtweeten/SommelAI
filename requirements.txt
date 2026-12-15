@@ -1,0 +1,8 @@
+pandas
+scikit-learn
+jupyter
+ipykernel
+kagglehub
+streamlit
+anthropic
+pillow
