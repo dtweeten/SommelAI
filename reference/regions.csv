@@ -36,9 +36,9 @@ Morgon,France,red,still,Gamay
 Fleurie,France,red,still,Gamay
 Moulin-à-Vent,France,red,still,Gamay
 Brouilly,France,red,still,Gamay
-Champagne,France,white,sparkling,Chardonnay;Pinot Noir;Pinot Meunier
-Crémant de Bourgogne,France,white,sparkling,Chardonnay;Pinot Noir
-Crémant d'Alsace,France,white,sparkling,Pinot Blanc;Chardonnay;Pinot Noir
+Champagne,France,white,sparkling,Champagne Blend
+Crémant de Bourgogne,France,white,sparkling,Sparkling Blend
+Crémant d'Alsace,France,white,sparkling,Sparkling Blend
 Sancerre,France,white,still,Sauvignon Blanc
 Pouilly-Fumé,France,white,still,Sauvignon Blanc
 Vouvray,France,white,varies,Chenin Blanc
@@ -87,7 +87,7 @@ Valpolicella,Italy,red,still,"Corvina, Rondinella, Molinara"
 Valpolicella Ripasso,Italy,red,still,"Corvina, Rondinella, Molinara"
 Soave,Italy,white,still,Garganega
 Prosecco,Italy,white,sparkling,Glera
-Franciacorta,Italy,white,sparkling,Chardonnay;Pinot Noir;Pinot Blanc
+Franciacorta,Italy,white,sparkling,Sparkling Blend
 Lugana,Italy,white,still,Turbiana
 Etna Rosso,Italy,red,still,Nerello Mascalese
 Etna Bianco,Italy,white,still,Carricante
@@ -113,7 +113,7 @@ Bierzo,Spain,red,still,Mencía
 Rías Baixas,Spain,white,still,Albariño
 Rueda,Spain,white,still,Verdejo
 Valdeorras,Spain,white,still,Godello
-Cava,Spain,white,sparkling,Macabeo;Xarel-lo;Parellada
+Cava,Spain,white,sparkling,Sparkling Blend
 Sherry,Spain,white,fortified,Sherry
 Douro,Portugal,red,still,Touriga Nacional;Tempranillo
 Port,Portugal,red,fortified,Touriga Nacional;Tempranillo
