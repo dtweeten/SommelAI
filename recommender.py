@@ -52,7 +52,7 @@ EXTRA_SKIP = {
     "wine", "wines", "flavors", "aromas", "palate", "finish", "drink", "nose",
     "notes", "shows", "offers", "bottling", "made", "vineyard", "cab", "cabs", "cabernets",
     "pinots", "rieslings", "sb", "sauv", "blancs", "zin", "zins", "chard",
-    "kabinett", "spätlese", "auslese",
+    "kabinett", "spätlese", "auslese", "bodied", "hint", "hints",
 }
 
 
@@ -187,6 +187,19 @@ class Recommender:
         # Map every grape name AND its other names to a grape we have a profile for
         self.name_lookup = build_name_lookup(self.grape_names, self.grape_info)
 
+        # Let grapes share food data through their other names (e.g. Shiraz uses Syrah's)
+        self.food_source = {}
+        if self.food_table is not None:
+            for _, row in self.grape_info.iterrows():
+                aliases = row["aliases"].split(";") if isinstance(row["aliases"], str) else []
+                names = [row["grape"]] + [a.strip() for a in aliases]
+                source = next((n for n in names if n in self.food_table.index), None)
+                if source:
+                    for n in names:
+                        self.food_source.setdefault(n, source)
+            for g in self.food_table.index:
+                self.food_source[g] = g
+
     # --- Working out each wine's grapes and color ---
     def to_profile(self, name):
         """Turn any grape name into one we have a profile for (or None)."""
@@ -233,11 +246,17 @@ class Recommender:
         gap = abs(sum(levels) / len(levels) - BODY_LEVEL[wanted_body])
         return BODY_BONUS * (1 - gap)
 
+    def food_row(self, grape):
+        """This grape's food pairings (borrowing from another name if needed), or None."""
+        source = self.food_source.get(grape)
+        return None if source is None else self.food_table.loc[source]
+
     def food_bonus(self, grapes, food):
         """Up to +5%: how often these grapes' wines are paired with this food."""
         if not food or self.food_table is None:
             return 0.0
-        shares = [self.food_table.loc[g, food] for g in grapes if g in self.food_table.index]
+        rows = [self.food_row(g) for g in grapes]
+        shares = [row[food] for row in rows if row is not None]
         return FOOD_BONUS * (sum(shares) / len(shares)) if shares else 0.0
 
     def recommend(self, wine_list, taste, color=None, max_price=None, body=None, food=None, n=5):
@@ -307,9 +326,13 @@ class Recommender:
         if grapes[0] in self.facts.index:
             f = self.facts.loc[grapes[0]]
             reasons.append(("Style", f"{f['body']} body, {f['acidity']} acidity, {f['sweetness']}"))
-        if self.food_table is not None and grapes[0] in self.food_table.index:
-            top_foods = self.food_table.loc[grapes[0]].sort_values(ascending=False).head(3)
-            reasons.append(("Often paired with", ", ".join(top_foods.index)))
+        row = None if self.food_table is None else self.food_row(grapes[0])
+        if row is not None:
+            # Foods this grape pairs with MORE than the average grape (not just "Beef" for every red)
+            standout = (row - self.food_table.mean()).sort_values(ascending=False)
+            top_foods = [f for f in standout.index[:3] if row[f] > 0]
+            if top_foods:
+                reasons.append(("Great with", ", ".join(top_foods)))
         return reasons
 
 
