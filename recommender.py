@@ -4,9 +4,11 @@ SommelAI recommender: matches a person's taste to the wines on a wine list.
 How it works (in plain English):
   1. Training: read 130K wine reviews, score how important each word is to each
      review (TF-IDF), then average the reviews for each grape into a "taste profile".
-  2. Recommending: turn the person's taste words into the same kind of scores,
-     compare them to each wine's grape profile (cosine similarity), add a small
-     bonus if the wine's body matches, and rank the wines.
+  2. Food pairing: from X-Wines (1,007 wines with food pairings), work out how often
+     each grape's wines are paired with each food (e.g. 80% of Cabernets list "Beef").
+  3. Recommending: turn the person's taste words into the same kind of scores,
+     compare them to each wine's grape profile (cosine similarity), add small
+     bonuses if the wine's body and food pairing match, and rank the wines.
 
 Train once (about a minute):   python recommender.py
 Use it anywhere:               from recommender import Recommender
@@ -14,6 +16,7 @@ Use it anywhere:               from recommender import Recommender
                                rec.recommend(wine_list, "crisp citrus mineral")
 """
 
+import ast
 import re
 from pathlib import Path
 
@@ -28,10 +31,13 @@ ROOT = Path(__file__).parent
 DATA_FILE = ROOT / "data" / "winemag-data-130k-v2.csv"
 REF_FOLDER = ROOT / "reference"
 MODEL_FILE = ROOT / "models" / "sommelai_model.joblib"
+XWINES_FILE = ROOT / "data" / "x-wines-slim" / "XWines_Slim_1K_wines.csv"
 
 MIN_REVIEWS = 100   # a grape needs this many reviews to get a taste profile
 BODY_BONUS = 0.05   # how much a matching body adds to the score
 BODY_LEVEL = {"light": 1, "medium": 2, "full": 3}
+FOOD_BONUS = 0.05   # how much a perfect food pairing adds to the score
+MIN_FOOD_WINES = 5  # a grape needs this many X-Wines wines to get food pairings
 
 # Real taste words that also appear in place names (e.g. "Dry Creek", "Chalk Hill"), so keep them
 KEEP_WORDS = {
@@ -48,6 +54,54 @@ EXTRA_SKIP = {
     "pinots", "rieslings", "sb", "sauv", "blancs", "zin", "zins", "chard",
     "kabinett", "spätlese", "auslese",
 }
+
+
+# ---------- Shared helper ----------
+def build_name_lookup(grape_names, grape_info):
+    """Map every grape name AND its other names to a grape we have a profile for.
+    e.g. "shiraz" -> "Shiraz", "tinta roriz" -> "Tempranillo" """
+    lookup = {g.lower(): g for g in grape_names}
+    for _, row in grape_info.iterrows():
+        aliases = row["aliases"].split(";") if isinstance(row["aliases"], str) else []
+        names = [row["grape"]] + aliases
+        target = next((n for n in names if n in grape_names), None)
+        if target:
+            for n in names:
+                lookup.setdefault(n.strip().lower(), target)
+    return lookup
+
+
+def build_food_table(xwines_file, name_lookup):
+    """For each grape, the share of its X-Wines wines paired with each food (0 to 1)."""
+    wines = pd.read_csv(xwines_file)
+    # These columns are stored as text that looks like a list, e.g. "['Beef', 'Lamb']"
+    wines["Grapes"] = wines["Grapes"].apply(ast.literal_eval)
+    wines["Harmonize"] = wines["Harmonize"].apply(ast.literal_eval)
+
+    # One row per wine + grape + food
+    pairs = wines.explode("Grapes").explode("Harmonize").dropna(subset=["Grapes", "Harmonize"])
+    def to_grape(name):
+        # Match the whole name, or one side of names like "Syrah/Shiraz"
+        name = name.strip().lower()
+        for option in [name] + name.split("/"):
+            if option.strip() in name_lookup:
+                return name_lookup[option.strip()]
+        return None
+
+    pairs["grape"] = pairs["Grapes"].map(to_grape)
+    unmatched = pairs[pairs["grape"].isna()]["Grapes"].value_counts().head(10)
+    if len(unmatched):
+        print("Most common X-Wines grapes with no taste profile:", ", ".join(unmatched.index))
+    pairs = pairs.dropna(subset=["grape"])
+
+    # Share of each grape's wines that list each food
+    wines_per_grape = pairs.groupby("grape")["WineID"].nunique()
+    pair_counts = pairs.groupby(["grape", "Harmonize"])["WineID"].nunique().unstack(fill_value=0)
+    food_table = pair_counts.div(wines_per_grape, axis=0)
+
+    # Only keep grapes with enough wines to be reliable
+    enough = wines_per_grape[wines_per_grape >= MIN_FOOD_WINES].index
+    return food_table.loc[food_table.index.intersection(enough)]
 
 
 # ---------- Training (run once) ----------
@@ -89,11 +143,21 @@ def train_model(data_file=DATA_FILE, model_file=MODEL_FILE):
         for g in grape_names
     ]).astype(np.float32)
 
+    # Food pairings from X-Wines (skipped if the file isn't downloaded)
+    food_table = None
+    if Path(XWINES_FILE).exists():
+        grape_info = pd.read_csv(REF_FOLDER / "grapes.csv")
+        food_table = build_food_table(XWINES_FILE, build_name_lookup(grape_names, grape_info))
+        print(f"Food pairings for {len(food_table)} grapes and {food_table.shape[1]} foods")
+    else:
+        print("X-Wines file not found, so no food pairings (run python get_xwines.py)")
+
     # Save only what the app needs (a few MB instead of the 50 MB reviews file)
     model_file = Path(model_file)
     model_file.parent.mkdir(exist_ok=True)
     joblib.dump({"vectorizer": vectorizer, "grape_names": grape_names,
-                 "grape_vectors": grape_vectors}, model_file, compress=3)
+                 "grape_vectors": grape_vectors, "food_table": food_table},
+                model_file, compress=3)
     print(f"Saved model to {model_file} ({model_file.stat().st_size / 1e6:.1f} MB)")
 
 
@@ -107,6 +171,10 @@ class Recommender:
         self.grape_names = model["grape_names"]
         self.grape_vectors = model["grape_vectors"]
         self.words = self.vectorizer.get_feature_names_out()
+        self.food_table = model.get("food_table")
+        # The foods the app can ask about, e.g. "Beef", "Shellfish"
+        self.foods = [] if self.food_table is None else sorted(self.food_table.columns)
+        self.food_lookup = {f.lower(): f for f in self.foods}
 
         # Reference tables: grape facts and region -> grape lookups
         self.grape_info = pd.read_csv(Path(ref_folder) / "grapes.csv")
@@ -117,15 +185,7 @@ class Recommender:
                                     self.grape_info["body"].map(BODY_LEVEL)))
 
         # Map every grape name AND its other names to a grape we have a profile for
-        # e.g. "shiraz" -> "Shiraz", "tinta roriz" -> "Tempranillo"
-        self.name_lookup = {g.lower(): g for g in self.grape_names}
-        for _, row in self.grape_info.iterrows():
-            aliases = row["aliases"].split(";") if isinstance(row["aliases"], str) else []
-            names = [row["grape"]] + aliases
-            target = next((n for n in names if n in self.grape_names), None)
-            if target:
-                for n in names:
-                    self.name_lookup.setdefault(n.strip().lower(), target)
+        self.name_lookup = build_name_lookup(self.grape_names, self.grape_info)
 
     # --- Working out each wine's grapes and color ---
     def to_profile(self, name):
@@ -173,9 +233,23 @@ class Recommender:
         gap = abs(sum(levels) / len(levels) - BODY_LEVEL[wanted_body])
         return BODY_BONUS * (1 - gap)
 
-    def recommend(self, wine_list, taste, color=None, max_price=None, body=None, n=5):
+    def food_bonus(self, grapes, food):
+        """Up to +5%: how often these grapes' wines are paired with this food."""
+        if not food or self.food_table is None:
+            return 0.0
+        shares = [self.food_table.loc[g, food] for g in grapes if g in self.food_table.index]
+        return FOOD_BONUS * (sum(shares) / len(shares)) if shares else 0.0
+
+    def recommend(self, wine_list, taste, color=None, max_price=None, body=None, food=None, n=5):
         """Rank the wines on a list for a person's taste. Returns the top n as a table."""
         taste_vector = self.vectorizer.transform([taste])
+
+        # Food must be one of the X-Wines foods (see rec.foods), any capitalization
+        if food:
+            matched = self.food_lookup.get(food.strip().lower())
+            if not matched:
+                print(f"Unknown food '{food}', so it was ignored. Options: {', '.join(self.foods)}")
+            food = matched
         results = []
         for wine in wine_list:
             grapes = self.wine_grapes(wine)
@@ -192,11 +266,13 @@ class Recommender:
                 continue
 
             taste_match = float(cosine_similarity(taste_vector, self.profile(grapes))[0][0])
-            bonus = self.body_bonus(grapes, body)
+            b_bonus = self.body_bonus(grapes, body)
+            f_bonus = self.food_bonus(grapes, food)
             results.append({"wine": wine.get("name"), "grapes": " / ".join(grapes),
                             "grape_list": grapes, "color": this_color, "price": price,
-                            "taste": round(taste_match, 3), "body_bonus": round(bonus, 3),
-                            "score": round(taste_match + bonus, 3)})
+                            "taste": round(taste_match, 3), "body_bonus": round(b_bonus, 3),
+                            "food_bonus": round(f_bonus, 3),
+                            "score": round(taste_match + b_bonus + f_bonus, 3)})
 
         if not results:
             return pd.DataFrame()
@@ -208,7 +284,7 @@ class Recommender:
 
         # Match % : 100% = as good as the best grape in the whole database for this taste
         best_possible = cosine_similarity(taste_vector, self.grape_vectors).max()
-        best_possible += BODY_BONUS if body else 0
+        best_possible += (BODY_BONUS if body else 0) + (FOOD_BONUS if food else 0)
         picks["percent"] = (100 * picks["score"] / best_possible).round().clip(0, 100).astype(int)
         return picks
 
@@ -231,6 +307,9 @@ class Recommender:
         if grapes[0] in self.facts.index:
             f = self.facts.loc[grapes[0]]
             reasons.append(("Style", f"{f['body']} body, {f['acidity']} acidity, {f['sweetness']}"))
+        if self.food_table is not None and grapes[0] in self.food_table.index:
+            top_foods = self.food_table.loc[grapes[0]].sort_values(ascending=False).head(3)
+            reasons.append(("Often paired with", ", ".join(top_foods.index)))
         return reasons
 
 
