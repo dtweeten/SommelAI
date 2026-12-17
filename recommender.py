@@ -315,12 +315,17 @@ class Recommender:
             if colors and this_color not in colors:
                 continue
             price = wine.get(price_field)
-            if (min_price or max_price) and price is None:
-                continue   # can't order it this way (e.g. bottle-only wine when ordering by the glass)
-            if min_price and price < min_price:
-                continue
-            if max_price and price > max_price:
-                continue
+            other_field = "price_glass" if price_field == "price_bottle" else "price_bottle"
+            if price is None:
+                # No price this way: skip only if it's clearly sold the other way
+                # (e.g. bottle-only wine when ordering by the glass). Unpriced wines stay in.
+                if (min_price or max_price) and wine.get(other_field) is not None:
+                    continue
+            else:
+                if min_price and price < min_price:
+                    continue
+                if max_price and price > max_price:
+                    continue
             if not grapes:
                 print("Skipped (couldn't tell the grape):", wine.get("name"))
                 continue
