@@ -1,8 +1,11 @@
-pandas
-scikit-learn
-jupyter
-ipykernel
-kagglehub
+# What the live app needs (Streamlit Community Cloud installs this file)
+# The model libraries are pinned to the exact versions the saved model was trained with.
+# Check yours with:  pip freeze | grep -iE "scikit-learn|numpy|scipy|joblib|pandas"
+scikit-learn==1.10.0
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+pandas==3.1.2
 streamlit
 anthropic
 pillow
