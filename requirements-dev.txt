@@ -1,0 +1,5 @@
+# Extra tools for building and training (not needed by the live app)
+-r requirements.txt
+jupyter
+ipykernel
+kagglehub
