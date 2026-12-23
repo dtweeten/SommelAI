@@ -1,5 +1,5 @@
 # One-time setup for SommelAI.
-# Installs all packages, then downloads both datasets.
+# Installs all packages (app + building tools), then downloads both datasets.
 # Run from the main folder:  python setup_project.py
 
 import subprocess
@@ -15,8 +15,8 @@ def run(command, label):
         sys.exit(f"Setup stopped: '{label}' failed. See the error above.")
 
 
-# 1. Install every package listed in requirements.txt
-run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"],
+# 1. Install the app's packages plus the building tools (notebooks, Kaggle download)
+run([sys.executable, "-m", "pip", "install", "-r", "requirements-dev.txt"],
     "Installing packages")
 
 # 2. Download the 130K wine reviews (skip if we already have them)
