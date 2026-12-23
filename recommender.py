@@ -19,6 +19,7 @@ Use it anywhere:               from recommender import Recommender
 import ast
 import re
 import unicodedata
+from difflib import get_close_matches
 from pathlib import Path
 
 import joblib
@@ -40,6 +41,7 @@ BODY_LEVEL = {"light": 1, "medium": 2, "full": 3}
 FOOD_BONUS = 0.05   # how much a perfect food pairing adds to the score
 FAVORITE_BONUS = 0.03  # how much a favorite grape adds to the score
 DISLIKE_WEIGHT = 0.3   # how strongly disliked flavors pull a wine's score down
+CLOSE_ENOUGH = 0.8     # how similar a misspelling must be to count (0 to 1), e.g. "reisling" vs "riesling"
 MIN_FOOD_WINES = 5  # a grape needs this many X-Wines wines to get food pairings
 
 # Real taste words that also appear in place names (e.g. "Dry Creek", "Chalk Hill"), so keep them
@@ -189,6 +191,7 @@ class Recommender:
         self.grape_info = pd.read_csv(Path(ref_folder) / "grapes.csv")
         regions = pd.read_csv(Path(ref_folder) / "regions.csv")
         self.region_lookup = {simplify(r["region"]): r for _, r in regions.iterrows()}
+        self.regions_longest_first = sorted(self.region_lookup, key=len, reverse=True)
         self.facts = self.grape_info.set_index("grape")
         self.body_lookup = dict(zip(self.grape_info["grape"],
                                     self.grape_info["body"].map(BODY_LEVEL)))
@@ -211,24 +214,73 @@ class Recommender:
 
     # --- Working out each wine's grapes and color ---
     def to_profile(self, name):
-        """Turn any grape name into one we have a profile for (or None)."""
-        return self.name_lookup.get(simplify(name))
+        """Turn any grape name into one we have a profile for (or None).
+        Close enough counts: "Reisling" -> Riesling, "1999 Savignon Blanc" -> Sauvignon Blanc."""
+        key = " ".join(re.sub(r"\d+", " ", simplify(name)).split())   # drop vintages like 1999
+        if not key:
+            return None
+        if key in self.name_lookup:
+            return self.name_lookup[key]
+        close = get_close_matches(key, self.name_lookup.keys(), n=1, cutoff=CLOSE_ENOUGH)
+        return self.name_lookup[close[0]] if close else None
+
+    def grape_in_name(self, name, allow_misspelling=False):
+        """Find a grape written inside a wine's name, e.g. "Barefoot Riesling" -> Riesling."""
+        text = " ".join(re.sub(r"\d+", " ", simplify(name)).split())
+        if not text:
+            return None
+        # Exact grape names first, longest first ("sauvignon blanc" before "sauvignon")
+        for key in sorted(self.name_lookup, key=len, reverse=True):
+            if len(key) >= 3 and re.search(rf"\b{re.escape(key)}\b", text):
+                return self.name_lookup[key]
+        if not allow_misspelling:
+            return None
+        # Then close misspellings, checking 1-3 word chunks ("savignon blanc", "reisling")
+        words = text.split()
+        chunks = [" ".join(words[i:i + n]) for n in (3, 2, 1) for i in range(len(words) - n + 1)]
+        for chunk in chunks:
+            if len(chunk) >= 5:
+                grape = self.to_profile(chunk)
+                if grape:
+                    return grape
+        return None
+
+    def find_region(self, *texts):
+        """Find a known region in any of the texts, e.g. "Chianti Classico, Tuscany" -> Chianti Classico."""
+        for text in texts:
+            key = simplify(text or "")
+            if not key:
+                continue
+            if key in self.region_lookup:
+                return self.region_lookup[key]
+            for name in self.regions_longest_first:
+                if re.search(rf"\b{re.escape(name)}\b", key):
+                    return self.region_lookup[name]
+            close = get_close_matches(key, self.region_lookup.keys(), n=1, cutoff=0.85)
+            if close:
+                return self.region_lookup[close[0]]
+        return None
 
     def wine_grapes(self, wine):
-        """Find a wine's grapes from the list, or from its region if no grape is listed."""
+        """Work out a wine's grapes, trying in this order:
+        1) the grape on the list  2) a grape written in the wine's name
+        3) the region (e.g. Chianti -> Sangiovese)  4) a misspelled grape in the name."""
         if wine.get("grape"):
             whole = self.to_profile(wine["grape"])
             if whole:
                 return [whole]
-            parts = re.split(r",|/|&| and ", wine["grape"])
+            parts = re.split(r",|/|&|\+|~| and ", wine["grape"])
             found = [g for g in (self.to_profile(p) for p in parts) if g]
             if found:
                 return found
-        if wine.get("region"):
-            r = self.region_lookup.get(simplify(wine["region"]))
-            if r is not None:
-                return [g for g in (self.to_profile(p) for p in r["grapes"].split(";")) if g]
-        return []
+        in_name = self.grape_in_name(wine.get("name"))
+        if in_name:
+            return [in_name]
+        r = self.find_region(wine.get("region"), wine.get("name"))
+        if r is not None:
+            return [g for g in (self.to_profile(p) for p in r["grapes"].split(";")) if g]
+        misspelled = self.grape_in_name(wine.get("name"), allow_misspelling=True)
+        return [misspelled] if misspelled else []
 
     def wine_color(self, wine, grapes):
         """Use the color on the list, then the region, then the grape.
@@ -236,7 +288,7 @@ class Recommender:
         listed = str(wine.get("color") or "").strip().lower()
         if listed and listed != "unknown":
             return listed
-        r = self.region_lookup.get(simplify(wine.get("region") or ""))
+        r = self.find_region(wine.get("region"), wine.get("name"))
         if r is not None:
             if "sparkling" in r["style"]:
                 return "sparkling"
@@ -317,9 +369,9 @@ class Recommender:
             price = wine.get(price_field)
             other_field = "price_glass" if price_field == "price_bottle" else "price_bottle"
             if price is None:
-                # No price this way: skip only if it's clearly sold the other way
+                # No price this way: skip it if it's clearly sold the other way
                 # (e.g. bottle-only wine when ordering by the glass). Unpriced wines stay in.
-                if (min_price or max_price) and wine.get(other_field) is not None:
+                if wine.get(other_field) is not None:
                     continue
             else:
                 if min_price and price < min_price:
