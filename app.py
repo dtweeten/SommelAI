@@ -2,7 +2,7 @@
 SommelAI: snap a wine list, tell it what you like, get the best bottles on that list.
 
 How the page works:
-  0. Your wine taste: a short, clickable profile that is saved and reused every visit.
+  0. Your wine taste: a short, clickable profile, saved in the page link (bookmark it to keep it).
   1. The wines: a photo of the menu, or typed/pasted text. Claude reads it into a table.
   2. Chat with the sommelier (the agent): Claude talks with you, understands what you mean,
      and calls YOUR model (recommender.py) as a tool to rank the wines. It explains the picks,
@@ -14,7 +14,6 @@ Run it:  python -m streamlit run app.py
 import base64
 import io
 import json
-from pathlib import Path
 
 import anthropic
 import pandas as pd
@@ -25,7 +24,7 @@ from cards import cards_html
 from recommender import Recommender
 
 MODEL = "claude-haiku-5-5"   # cheapest model; switch to "claude-sonnet-5-5" if it misreads lists (costs more)
-PROFILE_FILE = Path("profiles/taste_profile.json")   # where your saved taste lives (not on GitHub)
+MAX_CLAUDE_CALLS = 25        # per visitor, so a public link can't run up the API bill
 
 # Choices shown as clickable buttons
 WINE_TYPES = ["Red", "White", "Rosé", "Sparkling", "Dessert"]
@@ -52,6 +51,32 @@ if "ANTHROPIC_API_KEY" not in st.secrets:
     st.stop()
 client = anthropic.Anthropic(api_key=st.secrets["ANTHROPIC_API_KEY"])
 
+# Optional passcode: add APP_PASSCODE to the secrets to require one (share it with people you invite)
+if st.secrets.get("APP_PASSCODE") and not st.session_state.get("unlocked"):
+    code = st.text_input("Enter the passcode to try SommelAI", type="password")
+    if code and code == st.secrets["APP_PASSCODE"]:
+        st.session_state["unlocked"] = True
+        st.rerun()
+    if code:
+        st.error("That passcode isn't right.")
+    st.stop()
+
+
+class OutOfCalls(Exception):
+    """Raised when this visitor has used up their Claude calls."""
+
+
+def count_call():
+    """Count one Claude call for this visitor, or stop if they've hit the limit."""
+    used = st.session_state.get("claude_calls", 0)
+    if used >= MAX_CLAUDE_CALLS:
+        raise OutOfCalls()
+    st.session_state["claude_calls"] = used + 1
+
+
+OUT_OF_CALLS_MESSAGE = ("You've reached this demo's limit for one visit. Thanks for trying SommelAI! "
+                        "Come back later to keep going.")
+
 
 @st.cache_resource
 def load_recommender():
@@ -63,17 +88,36 @@ rec = load_recommender()
 
 
 # ---------------------------------------------------------------- saved taste profile
-# Kept in two small functions so we can switch to per-person saving before deploying.
+# Your taste is saved inside the page link (?taste=...), so each person keeps their own,
+# with no accounts and nothing stored on the server. Bookmark the link to keep it.
 def load_profile():
-    """Return the saved taste profile, or None if there isn't one yet."""
-    if PROFILE_FILE.exists():
-        return json.loads(PROFILE_FILE.read_text())
-    return None
+    """Read the taste profile from the link, or None if there isn't one (or it's broken)."""
+    code = st.query_params.get("taste")
+    if not code:
+        return None
+    try:
+        raw = json.loads(base64.urlsafe_b64decode(code.encode()).decode())
+    except Exception:
+        return None
+    # Only keep values the app knows, in case a link was edited by hand
+    price = raw.get("bottle_price", [30, 80])
+    valid_price = (isinstance(price, list) and len(price) == 2
+                   and all(isinstance(p, (int, float)) and 10 <= p <= 300 for p in price))
+    return {
+        "types": [t for t in raw.get("types", []) if t in WINE_TYPES],
+        "body": [b for b in raw.get("body", []) if b in BODIES],
+        "sweetness": raw.get("sweetness") if raw.get("sweetness") in SWEETNESS else None,
+        "likes": [f for f in raw.get("likes", []) if f in FLAVORS],
+        "dislikes": [f for f in raw.get("dislikes", []) if f in FLAVORS],
+        "favorites": [g for g in raw.get("favorites", []) if g in rec.grape_names],
+        "bottle_price": price if valid_price else [30, 80],
+    }
 
 
 def save_profile(profile):
-    PROFILE_FILE.parent.mkdir(exist_ok=True)
-    PROFILE_FILE.write_text(json.dumps(profile, indent=2))
+    """Put the taste profile into the page link."""
+    text = json.dumps(profile, separators=(",", ":"))
+    st.query_params["taste"] = base64.urlsafe_b64encode(text.encode()).decode()
 
 
 profile = load_profile()
@@ -97,7 +141,11 @@ with st.expander("🍇 Your wine taste" + (" (saved)" if profile else ": set thi
         if st.form_submit_button("Save my taste", type="primary"):
             save_profile({"types": types, "body": body, "sweetness": sweetness, "likes": likes,
                           "dislikes": dislikes, "favorites": favorites, "bottle_price": list(price)})
+            st.session_state["just_saved"] = True
             st.rerun()
+
+if st.session_state.pop("just_saved", False):
+    st.success("Saved! Bookmark this page (or add it to your Home Screen) to keep your taste for next time.")
 
 
 # ---------------------------------------------------------------- step 1: the wines
@@ -150,6 +198,7 @@ def prepare_image(file_bytes: bytes) -> str:
 
 def ask_claude_for_wines(content) -> list:
     """Send a photo or text to Claude and get back a list of wines."""
+    count_call()
     response = client.messages.create(
         model=MODEL,
         max_tokens=4000,
@@ -193,6 +242,8 @@ with photo_tab:
                     st.session_state["wines"] = wines_from_photo(photo.getvalue())
                     st.session_state.pop("chat", None)   # new list = new conversation
                     st.session_state.pop("starter", None)
+                except OutOfCalls:
+                    st.warning(OUT_OF_CALLS_MESSAGE)
                 except anthropic.APIError as e:
                     st.error(f"Claude couldn't read the list: {e}")
 
@@ -205,6 +256,8 @@ with text_tab:
                 st.session_state["wines"] = wines_from_text(typed.strip())
                 st.session_state.pop("chat", None)   # new list = new conversation
                 st.session_state.pop("starter", None)
+            except OutOfCalls:
+                st.warning(OUT_OF_CALLS_MESSAGE)
             except anthropic.APIError as e:
                 st.error(f"Claude couldn't read the wines: {e}")
 
@@ -349,6 +402,7 @@ Their saved taste profile: {taste}"""
 
 def ask_claude(api_messages):
     """One request to Claude with the conversation so far."""
+    count_call()
     return client.messages.create(model=MODEL, max_tokens=800, system=system_prompt(),
                                   tools=TOOLS, messages=api_messages)
 
@@ -409,6 +463,9 @@ if user_text:
     with st.spinner("Thinking..."):
         try:
             chat_turn(user_text)
+        except OutOfCalls:
+            st.session_state["chat"]["shown"].pop()
+            st.session_state["chat"]["shown"].append({"role": "assistant", "text": OUT_OF_CALLS_MESSAGE})
         except anthropic.APIError as e:
             st.session_state["chat"]["shown"].pop()   # remove the message that didn't get an answer
             st.session_state["chat"]["shown"].append(
